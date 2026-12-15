@@ -2,6 +2,7 @@
   "name": "mmcq.js",
   "version": "1.4.1",
   "type": "module",
+  "packageManager": "bun@1.4.5",
   "main": "dist/index.js",
   "typings": "dist/index.d.ts",
   "repository": "https://github.com/0x-jerry/mmcq.js.git",
@@ -13,31 +14,31 @@
   },
   "scripts": {
     "dev": "vite",
-    "dev:wasm": "npm run wasm:dev && vite",
+    "dev:wasm": "bun run wasm:dev && vite",
     "wasm": "wasm-pack build ./rust --target web --release",
     "wasm:dev": "wasm-pack build ./rust --target web --dev",
-    "build": "npm run build:lib",
-    "build:lib": "tsup",
+    "build": "bun run build:lib",
+    "build:lib": "tsdown",
     "build:docs": "vite build",
-    "prepublishOnly": "npm run build",
+    "prepublishOnly": "bun run build",
     "release": "x-release"
   },
   "files": [
     "dist"
   ],
   "devDependencies": {
-    "@0x-jerry/x-release": "^2.4.0",
-    "@types/node": "^24.0.10",
-    "@types/react": "^19.1.8",
-    "@types/react-dom": "^19.1.6",
-    "@vitejs/plugin-react": "^4.6.0",
-    "esbuild": "^0.25.5",
-    "react": "^19.1.0",
-    "react-dom": "^19.1.0",
-    "tsup": "^8.5.0",
-    "typescript": "^5.8.3",
+    "@0x-jerry/x-release": "^3.0.5",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "esbuild": "^0.28.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tsdown": "^0.23.10",
+    "typescript": "^7.0.2",
     "unplugin-import-bin": "^0.1.5",
-    "vite": "^7.0.1",
-    "wasm-pack": "^0.13.1"
+    "vite": "^8.4.3",
+    "wasm-pack": "^0.15.1"
   }
 }

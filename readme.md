@@ -11,7 +11,7 @@
 ## 安装 (Install)
 
 ```sh
-pnpm i mmcq.js
+bun add mmcq.js
 # or
 yarn add mmcq.js
 # or
@@ -90,17 +90,17 @@ install wasm-pack: https://rustwasm.github.io/wasm-pack/installer/
 1. build wasm
 
 ```sh
-pnpm run wasm
+bun run wasm
 ```
 
 2. start dev server
 
 ```sh
-pnpm i
+bun install
 
-pnpm run dev
+bun run dev
 # or
-pnpm run dev:wasm
+bun run dev:wasm
 ```
 
 [mmcq]: https://www.wikiwand.com/en/Median_cut
