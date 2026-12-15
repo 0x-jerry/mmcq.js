@@ -45,7 +45,7 @@ function App() {
 
   async function handleImageClick(e: React.MouseEvent<HTMLImageElement>) {
     const target = e.target as HTMLImageElement
-    const data = getImageData(target, configs.image)
+    const data = await getImageData(target, configs.image)
 
     useNative(data)
 
@@ -99,8 +99,8 @@ function App() {
 
     const img = new Image()
 
-    img.onload = () => {
-      const data = getImageData(img, configs.image)
+    img.onload = async () => {
+      const data = await getImageData(img, configs.image)
 
       useNative(data)
 

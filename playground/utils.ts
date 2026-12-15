@@ -1,27 +1,27 @@
-const canvas = document.createElement('canvas')
-canvas.style.display = 'none'
-
-document.body.append(canvas)
-
-function getImageData(
+async function getImageData(
   image: HTMLImageElement,
   imageQuality: number,
-): Uint8ClampedArray {
-  canvas.width = image.naturalWidth * imageQuality
-  canvas.height = image.naturalHeight * imageQuality
-  canvas.style.width = canvas.width + 'px'
-  canvas.style.height = canvas.height + 'px'
+): Promise<Uint8ClampedArray> {
+  await image.decode()
 
-  const ctx = canvas.getContext('2d')
+  const width = Math.max(1, Math.round(image.naturalWidth * imageQuality))
+  const height = Math.max(1, Math.round(image.naturalHeight * imageQuality))
 
-  if (!ctx) {
-    return [] as any
-  }
+  const canvas = document.createElement('canvas')
+  canvas.width = width
+  canvas.height = height
 
-  ctx.drawImage(image, 0, 0, canvas.width, canvas.height)
-  const data = ctx.getImageData(0, 0, canvas.width, canvas.height)
+  const ctx = canvas.getContext('2d', {
+    willReadFrequently: true,
+    colorSpace: 'srgb',
+  })
+  if (!ctx) throw new Error('2d context unavailable')
 
-  return data.data
+  ctx.imageSmoothingEnabled = true
+  ctx.imageSmoothingQuality = 'high'
+  ctx.drawImage(image, 0, 0, width, height)
+
+  return ctx.getImageData(0, 0, width, height).data
 }
 
 export { getImageData }
