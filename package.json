@@ -25,7 +25,7 @@
     "build": "bun run build:lib",
     "build:lib": "tsdown",
     "build:docs": "vite build",
-    "prepublishOnly": "bun run build",
+    "prepublishOnly": "bun run wasm && bun run build",
     "release": "x-release"
   },
   "files": [
