@@ -3,8 +3,13 @@
   "version": "1.4.1",
   "type": "module",
   "packageManager": "bun@1.4.5",
-  "main": "dist/index.js",
-  "typings": "dist/index.d.ts",
+  "main": "./dist/index.mjs",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.mts",
+  "exports": {
+    ".": "./dist/index.mjs",
+    "./package.json": "./package.json"
+  },
   "repository": "https://github.com/0x-jerry/mmcq.js.git",
   "author": "Jerry Wang <x.jerry.wang@gmail.com>",
   "license": "MIT",
