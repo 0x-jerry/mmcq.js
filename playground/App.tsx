@@ -20,6 +20,8 @@ function App() {
 
   const [file, setFile] = useState<File | null>(null)
 
+  const [copied, setCopied] = useState('')
+
   const defaultResult: Record<string, MMCQResult> = {
     native: {
       time: 0,
@@ -108,67 +110,104 @@ function App() {
     img.src = URL.createObjectURL(file)
   }
 
+  async function copyColor(key: string, hex: string) {
+    try {
+      await navigator.clipboard.writeText(hex)
+    } catch {
+      return
+    }
+    setCopied(key)
+    setTimeout(() => setCopied((cur) => (cur === key ? '' : cur)), 1200)
+  }
+
   return (
     <div className="app">
       <h1 className="title">
-        <a href="https://github.com/0x-jerry/mmcq.js">MMCQ.JS</a> Demo
+        <a href="https://github.com/0x-jerry/mmcq.js">MMCQ.JS</a>{' '}
+        <span className="title-sub">Demo</span>
       </h1>
 
-      <div className="settings">
-        <span className="setting">
-          color depth:
-          <input
-            type="range"
-            style={{ width: '200px' }}
-            value={configs.algorithm}
-            min="3"
-            max="8"
-            onChange={(e) => handleInputChanged(e, 'algorithm')}
-          />
-          {configs.algorithm}
-        </span>
-        <span className="setting">
-          image quality:
-          <input
-            type="range"
-            style={{ width: '200px' }}
-            value={configs.image}
-            min="0.1"
-            step="0.1"
-            max="1"
-            onChange={(e) => handleInputChanged(e, 'image')}
-          />
-          {configs.image.toFixed(1)}
-        </span>
-        <span className="setting">
-          <label>
-            <span>Choose Image</span>
-            <input
-              hidden
-              type="file"
-              onChange={onFileChanged}
-              accept=".jpeg,.jpg,.png,.webp"
-            />
-          </label>
-        </span>
-      </div>
-
-      <div className="divider" />
-      {Object.entries(result).map(([name, result]) => (
-        <div className="colors" key={name}>
-          {result.colors.map((color, i) => (
-            <div className="color-box" key={`color${i}`}>
-              <div className="color" style={{ backgroundColor: color.hex }} />
-              <div className="desc title">{color.hex.toUpperCase()}</div>
+      <div className="panel">
+        <div className="settings">
+          <div className="setting">
+            <span className="setting-label">Color depth</span>
+            <div className="setting-control">
+              <input
+                type="range"
+                value={configs.algorithm}
+                min="3"
+                max="8"
+                onChange={(e) => handleInputChanged(e, 'algorithm')}
+              />
+              <span className="setting-value">{configs.algorithm}</span>
             </div>
-          ))}
-          <div style={{ width: 100, flex: 1 }}>
-            {name}: {result.time}ms
+          </div>
+          <div className="setting">
+            <span className="setting-label">Image quality</span>
+            <div className="setting-control">
+              <input
+                type="range"
+                value={configs.image}
+                min="0.1"
+                step="0.1"
+                max="1"
+                onChange={(e) => handleInputChanged(e, 'image')}
+              />
+              <span className="setting-value">
+                {configs.image.toFixed(1)}
+              </span>
+            </div>
+          </div>
+          <div className="setting">
+            <span className="setting-label">Custom image</span>
+            <div className="setting-control">
+              <label className="upload">
+                <span>Choose Image</span>
+                <input
+                  hidden
+                  type="file"
+                  onChange={onFileChanged}
+                  accept=".jpeg,.jpg,.png,.webp"
+                />
+              </label>
+            </div>
           </div>
         </div>
-      ))}
 
-      <div className="divider" />
+        <div className="divider" />
+        {Object.entries(result).map(([name, res]) => (
+          <div className="result" key={name}>
+            <div className="result-header">
+              <span className="result-name">{name}</span>
+              <span className="result-time">{res.time}ms</span>
+            </div>
+            <div className="swatches">
+              {res.colors.map((color, i) => {
+                const key = `${name}-${i}`
+                const isCopied = copied === key
+                return (
+                  <button
+                    type="button"
+                    className={`swatch${isCopied ? ' copied' : ''}`}
+                    key={`color${i}`}
+                    title="Click to copy"
+                    onClick={() => copyColor(key, color.hex)}
+                  >
+                    <span
+                      className="color"
+                      style={{ backgroundColor: color.hex }}
+                    />
+                    <span className="hex">
+                      {isCopied ? 'Copied!' : color.hex.toUpperCase()}
+                    </span>
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+        ))}
+      </div>
+
       <div className="imgs">
         {file && (
           <div className="img">
