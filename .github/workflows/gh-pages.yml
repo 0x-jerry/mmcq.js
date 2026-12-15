@@ -1,4 +1,4 @@
-name: github pages
+name: GH Pages
 
 on:
   push:
@@ -7,38 +7,9 @@ on:
 
 jobs:
   deploy:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - uses: pnpm/action-setup@v4
-        with:
-          version: 9
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: 'pnpm'
-
-      - name: Cache .cargo
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/.cargo/registry
-            ~/.cargo/git
-            rust/target
-
-          key: ${{ hashFiles('**/Cargo.toml') }}
-
-      - run: pnpm i
-      - run: pnpm run wasm
-      - run: pnpm run build:docs
-
-      - name: deploy
-        uses: peaceiris/actions-gh-pages@v4.0.0
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./docs
-          force_orphan: true
+    uses: 0x-jerry/workflows/.github/workflows/gh-pages.yml@main
+    permissions:
+      contents: write
+    with:
+      build-cmd: bun run build
+      upload-folder: ./dist
