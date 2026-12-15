@@ -12,4 +12,4 @@ jobs:
       contents: write
     with:
       build-cmd: bun run wasm && bun run build:docs
-      upload-folder: ./dist
+      upload-folder: ./docs
