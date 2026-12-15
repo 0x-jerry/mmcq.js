@@ -1,14 +1,16 @@
 # [MMCQ.JS][mmcq]
 
-> `MMCQ (modified median cut quantization)`, the name is from Leptonica library (http://www.leptonica.com/).
+English | [中文](./readme.zh-CN.md)
 
-提取颜色主色调，支持 WebAssembly (Extract prominent colors from image, support WebAssembly)
+> `MMCQ (modified median cut quantization)`, the name is from the Leptonica library (http://www.leptonica.com/).
 
-仅 300 行不到的代码，且零依赖。(< 300 lines source code, zero dependency)
+Extract prominent colors from an image, with WebAssembly support.
 
-[例子 | See Demo](https://0x-jerry.github.io/mmcq.js)
+Under 300 lines of source code, zero dependencies.
 
-## 安装 (Install)
+[Online Demo](https://0x-jerry.github.io/mmcq.js)
+
+## Install
 
 ```sh
 bun add mmcq.js
@@ -18,7 +20,7 @@ yarn add mmcq.js
 npm install mmcq.js
 ```
 
-或者(Or)
+Or via CDN:
 
 ```html
 <script src="https://cdn.jsdelivr.net/npm/mmcq.js@latest/dist/index.global.js"></script>
@@ -27,73 +29,71 @@ npm install mmcq.js
 </script>
 ```
 
-## 用法 (Usage)
+## Usage
 
 ```ts
-import { mmcq } from 'mmcq.js'
+import { mmcq, preloadWasm } from 'mmcq.js'
+
+// Optional: load wasm ahead of time to avoid the delay on first call
+preloadWasm()
 
 main()
 
 async function main() {
   const img = document.getElementById('img-id') as HTMLImageElement
-  const data = getImageData(img, 1)
+  const data = await getImageData(img, 1)
 
   const colors = await mmcq(data, {
     count: 8,
-    algorithm: 8,
+    colorDepth: 5,
     useWebAssembly: true,
   })
 
-  colors.forEach((color) => console.log(color.rgb))
+  colors.forEach((color) => console.log(color.hex, color.rgb))
 }
 
 // --------- utils
-function getImageData(
+async function getImageData(
   image: HTMLImageElement,
   /**
    * 0.1 - 1
    **/
   imageQuality: number,
-): Uint8ClampedArray {
-  const sharedCanvasId = 'xxxxxxx'
+): Promise<Uint8ClampedArray> {
+  await image.decode()
 
-  const canvas = (document.getElementById(sharedCanvasId) ||
-    document.createElement('canvas')) as HTMLCanvasElement
+  const width = Math.max(1, Math.round(image.naturalWidth * imageQuality))
+  const height = Math.max(1, Math.round(image.naturalHeight * imageQuality))
 
-  canvas.id = sharedCanvasId
-  canvas.style.display = 'none'
+  const canvas = document.createElement('canvas')
+  canvas.width = width
+  canvas.height = height
 
-  document.body.append(canvas)
+  const ctx = canvas.getContext('2d', {
+    willReadFrequently: true,
+    colorSpace: 'srgb',
+  })
+  if (!ctx) throw new Error('2d context unavailable')
 
-  canvas.width = image.naturalWidth * imageQuality
-  canvas.height = image.naturalHeight * imageQuality
-  canvas.style.width = canvas.width + 'px'
-  canvas.style.height = canvas.height + 'px'
+  ctx.imageSmoothingEnabled = true
+  ctx.imageSmoothingQuality = 'high'
+  ctx.drawImage(image, 0, 0, width, height)
 
-  const ctx = canvas.getContext('2d')
-
-  if (!ctx) {
-    return [] as any
-  }
-
-  ctx.drawImage(image, 0, 0, canvas.width, canvas.height)
-  const data = ctx.getImageData(0, 0, canvas.width, canvas.height)
-
-  return data.data
+  return ctx.getImageData(0, 0, width, height).data
 }
 ```
 
 ## Development
 
-install wasm-pack: https://rustwasm.github.io/wasm-pack/installer/
+Install wasm-pack: https://rustwasm.github.io/wasm-pack/installer/
 
-1. build wasm
+1. Build wasm
 
 ```sh
 bun run wasm
 ```
 
-2. start dev server
+2. Start dev server
 
 ```sh
 bun install
